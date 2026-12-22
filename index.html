@@ -367,7 +367,7 @@ body.switching main{animation:fadeswap .35s ease}
       <div><div class="eyebrow code">describe("career")</div><h2 data-t="sH">Experience</h2></div>
       <p class="sec-sub" data-t="sSub">Each role is a suite. Each thing I did is an assertion. Scroll down and watch them pass.</p>
     </div>
-    <div class="summary reveal"><span data-t="sumL">4 suites · 15 assertions</span><span class="bar"><i id="sumbar"></i></span><span class="p" id="sumtxt"></span></div>
+    <div class="summary reveal"><span data-t="sumL">3 suites · 11 assertions</span><span class="bar"><i id="sumbar"></i></span><span class="p" id="sumtxt"></span></div>
     <div class="suites">
 
       <article class="suite reveal" id="s-qa">
@@ -407,7 +407,14 @@ body.switching main{animation:fadeswap .35s ease}
           <li><span class="ck"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg></span><span data-t="pm3">The bridge between engineering, design and business, plus market and competitor analysis.</span><span class="ms">132ms</span></li>
         </ul>
       </article>
+    </div>
+  </section>
 
+  <section id="education" style="padding-top:0">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow code">describe("education")</div><h2 data-t="eduH">Education</h2></div>
+    </div>
+    <div class="suites">
       <article class="suite reveal" id="s-edu">
         <div class="s-top">
           <div class="s-name" data-t="eduN"><span class="kw">describe</span>(<b>"B.Sc. Information Technology"</b>) <span class="org">· Qassim University</span></div>
@@ -536,7 +543,7 @@ body.switching main{animation:fadeswap .35s ease}
     cta1:'اختبرني بنفسك ↓', cta2:'شوف خبراتي',
     cTitle:'heyam.spec.ts · الوكيل شغّال', cLive:'مباشر', cRun:'شغّل',
     sH:'خبراتي', sSub:'كل وظيفة مرحلة، وكل إنجاز فيها تحقّق. انزل شوي وشوفها تخضرّ وحدة وحدة.',
-    sumL:'4 مراحل · 15 اختبارًا', pass:'نجح',
+    sumL:'3 مراحل · 11 اختبارًا', pass:'نجح',
     qaN:'<b>مهندسة جودة</b> <span class="org">· Nua Security</span>', qaD:'أكتوبر 2025 – للحين',
     qa1:'بنيت <em>فريمورك أتمتة من الصفر</em> بـ Playwright وTypeScript: أدوات قابلة لإعادة الاستخدام، ومحددات عناصر ثابتة، وجلسات دخول جاهزة.',
     qa2:'بنيت <em>منصة QA يشغّلها وكلاء ذكاء اصطناعي</em>: تكتب الاختبار بكلامك، وهي تجرّبه على متصفح حقيقي وتحكم بالدليل.',
@@ -551,6 +558,7 @@ body.switching main{animation:fadeswap .35s ease}
     pm1:'كتبت <em>اليوزر ستوريز ومعايير القبول</em> ورتّبت أولوياتها. واليوم أختبر على نفس المعايير اللي كنت أكتبها، يعني أشوف المتطلب من الجهتين: اللي يكتبه واللي يختبره.',
     pm2:'قدت الرودماب من فكرة على ورقة لين الإطلاق، بأسلوب Agile: تخطيط وستاند أب وريترو.',
     pm3:'كنت حلقة الوصل بين الهندسة والتصميم والبزنس، مع قراءة للسوق والمنافسين.',
+    eduH:'التعليم',
     eduN:'<b>بكالوريوس تقنية معلومات</b> <span class="org">· جامعة القصيم</span>',
     edu1:'تخرّجت <em>بمرتبة الشرف</em>، وجبت <em>أعلى درجة</em> في اختبار التخرج بالقسم.',
     edu2:'<em>المركز الأول</em> في مسابقة برمجة، ومثّلت الجامعة في مسابقة البرمجة الخليجية.',
@@ -655,14 +663,14 @@ body.switching main{animation:fadeswap .35s ease}
       en:['suite "B.Sc. Information Technology"','competition results and honors','First place in a programming competition, honors degree, top exit exam score.'],
       ar:['مرحلة "بكالوريوس تقنية معلومات"','مسابقات ومرتبة شرف','المركز الأول في مسابقة برمجة، مرتبة الشرف، وأعلى درجة في اختبار التخرج.'] },
     { re:/hire|hiring|work with (her|us|our|my)|join (my|our)|توظ|نوظف|فريقنا|نشتغل معها/i, ev:'#contact',
-      en:['all suites','every suite passing','4 suites, 15 assertions, all green. The rest is a conversation.'],
-      ar:['كل المراحل','كل المراحل ناجحة','4 مراحل، 15 اختبارًا، كلها خضراء. الباقي سالفة على لينكدإن.'] },
+      en:['all suites','every suite passing','3 suites, 11 assertions, all green. The rest is a conversation.'],
+      ar:['كل المراحل','كل المراحل ناجحة','3 مراحل، 11 اختبارًا، كلها خضراء. الباقي سالفة على لينكدإن.'] },
   ];
 
   let lang = 'en';
   const L = () => UI[lang];
   const bugsFound = new Set();
-  let doneCount = 0; const total = document.querySelectorAll('.its li').length;
+  let doneCount = 0; const total = document.querySelectorAll('#suites .its li').length;
 
   /* ---------- render ---------- */
   function applyLang(next, first){
@@ -815,7 +823,7 @@ body.switching main{animation:fadeswap .35s ease}
   const io = new IntersectionObserver(entries => entries.forEach(en => {
     if (!en.isIntersecting) return;
     const el = en.target; el.classList.add('in'); io.unobserve(el);
-    el.querySelectorAll('.its li').forEach((li, i) => setTimeout(() => { li.classList.add('done'); doneCount++; updateSummary(); }, reduce ? 0 : 250 + i * 260));
+    el.querySelectorAll('.its li').forEach((li, i) => setTimeout(() => { li.classList.add('done'); if (li.closest('#suites')){ doneCount++; updateSummary(); } }, reduce ? 0 : 250 + i * 260));
     if (el.querySelector('.step')) el.querySelectorAll('.step').forEach((s, i) => setTimeout(() => s.classList.add('on'), reduce ? 0 : 200 + i * 220));
   }), {threshold: .18});
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
