@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com; frame-src 'self'; base-uri 'self'; form-action 'none'">
+<title>تعديل الموقع</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="bar">
+  <strong id="siteName">تعديل الموقع</strong>
+  <div class="seg" id="langs" hidden>
+    <button type="button" data-lang="en" class="on">English</button><button type="button" data-lang="ar">عربي</button>
+  </div>
+  <span class="grow"></span>
+  <button type="button" class="b" id="phone" aria-pressed="false">عرض الجوال</button>
+  <button type="button" class="b" id="undo" disabled>تراجع</button>
+  <button type="button" class="b main" id="publish" disabled>نشر</button>
+</header>
+<main class="stage"><iframe id="view" title="الموقع"></iframe></main>
+<footer class="tools">
+  <div class="crumbs" id="crumbs"></div>
+  <div class="acts" id="acts"></div>
+  <p class="msg" id="msg" role="status">جاري فتح الموقع…</p>
+</footer>
+<dialog id="dlg"></dialog>
+<input type="file" id="file" hidden>
+<script src="admin.js"></script>
+</body>
+</html>
