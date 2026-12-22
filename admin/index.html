@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com; frame-src 'self'; base-uri 'self'; form-action 'none'">
 <title>تعديل الموقع</title>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="admin.css?v=2">
 </head>
 <body>
 <header class="bar">
@@ -17,6 +17,7 @@
     <button type="button" data-lang="en" class="on">English</button><button type="button" data-lang="ar">عربي</button>
   </div>
   <span class="grow"></span>
+  <button type="button" class="b" id="shelf" hidden>المخفي</button>
   <button type="button" class="b" id="phone" aria-pressed="false">عرض الجوال</button>
   <button type="button" class="b" id="undo" disabled>تراجع</button>
   <button type="button" class="b main" id="publish" disabled>نشر</button>
@@ -29,6 +30,6 @@
 </footer>
 <dialog id="dlg"></dialog>
 <input type="file" id="file" hidden>
-<script src="admin.js"></script>
+<script src="admin.js?v=2"></script>
 </body>
 </html>

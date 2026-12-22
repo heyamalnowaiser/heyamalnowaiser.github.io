@@ -6,11 +6,13 @@
       name: 'موقع رهام', repo: 'hawiyapage/reham', owner: 'hawiyapage',
       items: [
         ['.role li', 'نقطة'], ['.role', 'خبرة'], ['.tl', 'اهتمام'], ['.at li', 'مؤتمر'], ['.talks li', 'مشاركة'],
-        ['.hours', 'رقم'], ['.proj', 'مشروع', { photo: ':scope > div' }], ['.cert', 'شهادة'], ['.slip-main .row a', 'زر'], ['.cta a', 'زر'],
+        ['.hours', 'رقم'], ['.proj', 'مشروع', { photo: ':scope > div' }], ['.cert', 'شهادة'], ['.slip-main .row a', 'زر'], ['.cta a', 'زر'], ['.reg', 'رخصة'],
         ['#interests, #community, #projects, #certifications', 'قسم'],
       ],
       skip: '.board, .top, canvas, button, #verdict, .hint',
       number: ['.tl .ring span', '.talks .k'],
+      /* The section title follows the license block, unless someone rewrote it. */
+      title: { of: '.reg', key: 'ek', shown: 'Education &amp; Professional Registration', hidden: 'Education' },
       css: '.layer.blur{opacity:0!important}.layer.sharp{clip-path:none!important}.top{position:absolute!important}',
     },
     heyam: {
@@ -40,6 +42,7 @@
   let ar = null;                   // Map key -> Arabic html, or null when the site is English only
   const files = new Map();         // path -> { b64, url } waiting to be published
   const history = [];
+  let hidden = [], hiddenSaved = '[]';   // blocks taken off the page; each leaves an empty <template data-hid> in its place
   let enText = new WeakMap(), item = null, host = null, seq = 0;
 
   /* ---------- the Arabic text lives in a JS object inside the page ---------- */
@@ -132,11 +135,11 @@
 
   /* ---------- history ---------- */
   function remember() {
-    history.push({ html: serialize(), y: view.contentWindow.scrollY }); if (history.length > 40) history.shift();
+    history.push({ html: serialize(), hidden: JSON.stringify(hidden), y: view.contentWindow.scrollY }); if (history.length > 40) history.shift();
     dirty = true; $('#undo').disabled = false; $('#publish').disabled = false;
   }
   async function undo() {
-    const h = history.pop(); if (!h) return;
+    const h = history.pop(); if (!h) return; hidden = JSON.parse(h.hidden);
     document.body.inert = true; try { await show(h.html, h.y); } finally { document.body.inert = false; }
     dirty = history.length > 0; $('#undo').disabled = !dirty; $('#publish').disabled = !dirty; say('رجعت خطوة.');
   }
@@ -188,16 +191,17 @@
   function tools() {
     const cr = $('#crumbs'), ac = $('#acts'); cr.textContent = ''; ac.textContent = '';
     const add = (label, fn, cls = '', off = false) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'b ' + cls; b.textContent = label; b.disabled = off; b.onclick = fn; ac.append(b); };
+    const n = shelf().length; $('#shelf').hidden = !n; $('#shelf').textContent = `المخفي (${n})`;
     const img = picked && picked.closest('img');
     const link = picked && !picked.closest(site.skip) && picked.closest('a');
     if (item) {
       const chain = []; for (let e = picked && item.contains(picked) ? picked : item; e; e = e.parentElement) if (kind(e)) chain.push(e);
       for (const e of chain) { const b = document.createElement('button'); b.type = 'button'; b.textContent = kind(e)[1]; b.className = e === item ? 'on' : ''; b.onclick = () => { stopText(); select(e, picked); }; cr.append(b); }
       const all = peers(item), i = all.indexOf(item), name = kind(item)[1];
-      add(`+ ${name} جديد`.replace(/(نقطة|خبرة|مشاركة|شهادة|خطوة|ميزة|أداة|قاعدة) جديد$/, '$1 جديدة'), duplicate, 'main');
+      add(`+ ${name} جديد`.replace(/(نقطة|خبرة|مشاركة|شهادة|خطوة|ميزة|أداة|قاعدة|رخصة) جديد$/, '$1 جديدة'), duplicate, 'main');
       add('فوق', () => move(-1), '', i < 1); add('تحت', () => move(1), '', i === all.length - 1);
       const opt = kind(item)[2]; if (opt && opt.photo) add('+ صورة', () => addPhoto(opt.photo));
-      add('حذف', remove, 'red');
+      add('إخفاء', hide); add('حذف', remove, 'red');
     }
     if (img && !img.closest(site.skip)) { add('تغيير الصورة', () => swapPhoto(img)); if (item && item.contains(img)) add('حذف الصورة', () => { remember(); img.remove(); select(item, item); }, 'red'); }
     if (link) add('تغيير الرابط', () => editLink(link));
@@ -212,7 +216,7 @@
     stopText(); remember(); let copy;
     inEnglish(() => {
       item.removeAttribute('data-adm-on'); copy = item.cloneNode(true);
-      [copy, ...copy.querySelectorAll('[id]')].forEach(e => e.removeAttribute('id')); copy.querySelectorAll('.bug').forEach(e => e.remove());
+      [copy, ...copy.querySelectorAll('[id]')].forEach(e => e.removeAttribute('id')); copy.querySelectorAll('.bug, [data-hid]').forEach(e => e.remove());
       const names = new Map();
       [copy, ...copy.querySelectorAll('[data-t]')].filter(e => e.dataset.t).forEach(e => {
         const old = e.dataset.t; if (old === 'pass') return;
@@ -230,8 +234,45 @@
     remember(); d < 0 ? other.before(item) : other.after(item); renumber(); item.scrollIntoView({ block: 'center' }); tools();
   }
   function remove() {
-    stopText(); if (peers(item).length < 2 && kind(item)[1] !== 'قسم') return say('هذا آخر واحد في القسم، خلّيه أو عدّلي نصه.', 'bad');
+    stopText(); if (peers(item).length < 2 && kind(item)[1] !== 'قسم') return say('هذا آخر واحد في القسم، عدّليه أو استخدمي "إخفاء".', 'bad');
     remember(); const gone = item; select(null); gone.remove(); renumber(); say('انحذف. إذا غلطتي اضغطي "تراجع".');
+  }
+
+  /* ---------- hide and show ---------- */
+  const mark = id => doc && doc.querySelector(`template[data-hid="${id}"]`);
+  const shelf = () => hidden.filter(h => mark(h.id));
+  function retitle() {
+    const t = site.title; if (!t) return; const el = doc.querySelector(`[data-t="${t.key}"]`), on = !!doc.querySelector(t.of);
+    if (el && el.innerHTML === (on ? t.hidden : t.shown)) el.innerHTML = on ? t.shown : t.hidden;
+  }
+  function hide() {
+    stopText(); remember(); const el = item, name = kind(el)[1], text = (el.querySelector('h3, b, h2, .cap') || el).textContent.trim().replace(/\s+/g, ' ').slice(0, 60); select(null);
+    inEnglish(() => {
+      const copy = el.cloneNode(true), id = 'h' + Date.now().toString(36) + (seq++).toString(36);
+      copy.querySelectorAll('[data-adm-src]').forEach(e => { e.setAttribute('src', e.dataset.admSrc); e.removeAttribute('data-adm-src'); });
+      const spot = doc.createElement('template'); spot.dataset.hid = id; el.replaceWith(spot);
+      hidden.push({ id, name, text, html: copy.outerHTML }); renumber(); retitle();
+    });
+    tools(); say('انخفى. ترجعينه متى ما تبين من زر "المخفي" فوق.', 'good');
+  }
+  function unhide(id) {
+    const h = hidden.find(x => x.id === id); if (!h || !mark(id)) return;
+    stopText(); remember(); let el;
+    inEnglish(() => {
+      const box = doc.createElement('template'); box.innerHTML = h.html; el = doc.importNode(box.content.firstElementChild, true);
+      el.querySelectorAll('img').forEach(img => { const p = files.get(img.getAttribute('src')); if (p) { img.dataset.admSrc = p.path; img.src = p.url; } });
+      mark(id).replaceWith(el); hidden = hidden.filter(x => x !== h); renumber(); retitle();
+    });
+    select(kind(el) ? el : null); el.scrollIntoView({ block: 'center' }); say('رجع لمكانه. اضغطي "نشر" عشان يظهر للناس.', 'good');
+  }
+  function openShelf() {
+    stopText(); dialog('<h2>المخفي</h2><p>هذي مو ظاهرة في الموقع. اختاري اللي تبين ترجعينه.</p><div class="list"></div><div class="row"><button class="b" id="no">إغلاق</button></div>');
+    for (const h of shelf()) {
+      const row = document.createElement('div'), t = document.createElement('span'), b = document.createElement('button');
+      t.textContent = `${h.name}: `; const x = document.createElement('bdi'); x.textContent = h.text; t.append(x);
+      b.className = 'b main'; b.textContent = 'إظهار'; b.onclick = () => { dlg.close(); unhide(h.id); }; row.append(t, b); dlg.querySelector('.list').append(row);
+    }
+    $('#no').onclick = () => dlg.close();
   }
 
   /* ---------- photos, files, links ---------- */
@@ -289,7 +330,8 @@
   const decode = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
   async function fetchPage() {
     const f = await gh('/contents/index.html?ref=main');
-    return { sha: f.sha, html: decode(f.content || (await gh('/git/blobs/' + f.sha)).content) };
+    let list = []; try { list = JSON.parse(decode((await gh('/contents/admin/hidden.json?ref=main')).content)); } catch (e) { if (e.status !== 404) throw e; }
+    return { sha: f.sha, hidden: Array.isArray(list) ? list : [], html: decode(f.content || (await gh('/git/blobs/' + f.sha)).content) };
   }
   function askToken(note = '') {
     return new Promise(res => {
@@ -325,11 +367,13 @@
       if ((await gh('/contents/index.html?ref=main')).sha !== sha) { const e = new Error(); e.status = 'stale'; throw e; }
       const head = (await gh('/git/ref/heads/main')).object.sha, base = (await gh('/git/commits/' + head)).tree.sha;
       const tree = [{ path: 'index.html', mode: '100644', type: 'blob', content: html }];
-      for (const [path, f] of files) if (html.includes(path)) tree.push({ path, mode: '100644', type: 'blob', sha: (await gh('/git/blobs', { method: 'POST', body: { content: f.b64, encoding: 'base64' } })).sha });
+      const kept = JSON.stringify(hidden, null, 1) + '\n';
+      if (JSON.stringify(hidden) !== hiddenSaved) tree.push({ path: 'admin/hidden.json', mode: '100644', type: 'blob', content: kept });
+      for (const [path, f] of files) if (html.includes(path) || kept.includes(path)) tree.push({ path, mode: '100644', type: 'blob', sha: (await gh('/git/blobs', { method: 'POST', body: { content: f.b64, encoding: 'base64' } })).sha });
       const t = await gh('/git/trees', { method: 'POST', body: { base_tree: base, tree } });
       const c = await gh('/git/commits', { method: 'POST', body: { message: 'Update the site from the admin page', tree: t.sha, parents: [head] } });
       await gh('/git/refs/heads/main', { method: 'PATCH', body: { sha: c.sha, force: false } });
-      sha = t.tree.find(x => x.path === 'index.html').sha; history.length = 0; dirty = false;
+      sha = t.tree.find(x => x.path === 'index.html').sha; hiddenSaved = JSON.stringify(hidden); history.length = 0; dirty = false;
       say('انحفظ. الموقع يتحدّث خلال دقيقة أو دقيقتين…'); waitLive(html);
     } catch (e) {
       if (e.status === 401) { forget(); say('المفتاح انتهى أو انلغى. اضغطي "نشر" وحطي مفتاح جديد.', 'bad'); }
@@ -351,14 +395,14 @@
 
   /* ---------- start ---------- */
   $('#siteName').textContent = site.name; document.title = 'تعديل ' + site.name;
-  $('#undo').onclick = undo; $('#publish').onclick = publish;
+  $('#shelf').onclick = openShelf; $('#undo').onclick = undo; $('#publish').onclick = publish;
   $('#phone').onclick = e => { const on = document.body.classList.toggle('phone'); e.target.setAttribute('aria-pressed', on); };
   $('#langs').onclick = e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.lang); };
   addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
   (async () => {
     try {
       let p; try { p = await fetchPage(); } catch (e) { if (e.status !== 401) throw e; forget(); p = await fetchPage(); }
-      sha = p.sha; await show(p.html);
+      sha = p.sha; hidden = p.hidden; hiddenSaved = JSON.stringify(hidden); await show(p.html);
       $('#langs').hidden = !ar; say(HELP);
     } catch (e) { say(e.message && /[\u0600-\u06ff]/.test(e.message) ? e.message : 'ما قدرت أفتح الموقع. حدّثي الصفحة بعد شوي.', 'bad'); }
   })();

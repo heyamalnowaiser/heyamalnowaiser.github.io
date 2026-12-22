@@ -43,3 +43,5 @@ dialog .err{color:#b3212f;margin:8px 0 0}
   #phone{display:none}
   .tools{padding:8px 10px}
 }
+.list{display:grid;gap:8px}
+.list div{display:flex;align-items:center;gap:12px;justify-content:space-between;border:1px solid #d8d6de;border-radius:9px;padding:8px 12px}
